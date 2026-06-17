@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model EmissionFactor {
+  id          Int      @id @default(autoincrement())
+  activity    String
+  unit        String
+  factorValue Float
+  source      String
+  validFrom   DateTime
+  validTo     DateTime
+
+  records     EmissionRecord[]
+
+  createdAt   DateTime @default(now())
+}
+
+model EmissionRecord {
+  id                 Int      @id @default(autoincrement())
+  activity           String
+  amount             Float
+  activityDate       DateTime
+  scope              String
+
+  calculatedEmission Float
+
+  factorId           Int
+  factor             EmissionFactor @relation(fields: [factorId], references: [id])
+
+  createdAt          DateTime @default(now())
+
+  auditLogs          AuditLog[]
+}
+
+model AuditLog {
+  id          Int      @id @default(autoincrement())
+
+  recordId    Int
+  record      EmissionRecord @relation(fields: [recordId], references: [id])
+
+  oldValue    Float
+  newValue    Float
+
+  reason      String
+
+  createdAt   DateTime @default(now())
+}
+
+model BusinessMetric {
+  id          Int      @id @default(autoincrement())
+
+  metricName  String
+  value       Float
+
+  metricDate  DateTime
+
+  createdAt   DateTime @default(now())
+}
