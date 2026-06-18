@@ -2,34 +2,53 @@
 
 ## Overview
 
-The Carbon Emissions Reporting Platform is a web-based application designed to help organizations track, calculate, and analyze greenhouse gas (GHG) emissions based on the GHG Protocol.
+The Carbon Emissions Reporting Platform is a full-stack ESG (Environmental, Social, and Governance) reporting solution designed to help organizations track, calculate, analyze, and visualize greenhouse gas (GHG) emissions.
 
-The platform supports:
+The platform follows the Greenhouse Gas (GHG) Protocol and supports Scope 1 (Direct Emissions) and Scope 2 (Indirect Energy Emissions). It provides historical emission factor management, audit logging, advanced analytics, and interactive dashboards for sustainability reporting.
 
-- Scope 1 Emissions (Direct Emissions)
-- Scope 2 Emissions (Indirect Emissions)
-- Historical Emission Factor Tracking
-- Emission Intensity Analysis
-- Emission Hotspot Identification
-- Year-over-Year Emissions Reporting
-- Audit Logging for Manual Overrides
+This project was developed as part of the Data Developer Intern assignment for Exascale Deeptech & AI Pvt. Ltd.
 
 ---
 
-## Architecture
+## Features
 
-```
-Frontend (React + Recharts)
-            |
-            v
-Backend (Express.js)
-            |
-            v
-Prisma ORM
-            |
-            v
-PostgreSQL
-```
+### Emission Management
+
+* Record Scope 1 emissions (fuel consumption, material usage, etc.)
+* Record Scope 2 emissions (electricity consumption)
+* Automatic emission calculation using emission factors
+* Historical factor selection based on activity date
+* Manual emission overrides
+
+### Audit & Compliance
+
+* Complete audit trail for overridden records
+* Historical accuracy through versioned emission factors
+* Traceability of emission calculations
+
+### Advanced Analytics
+
+* Year-over-Year (YoY) Emissions Comparison
+* Emission Intensity Calculation
+* Emission Hotspot Analysis
+* Monthly Emissions Trend
+* Quarterly Emissions Analysis
+* Plant-wise Emissions Reporting
+
+### Dashboard
+
+* KPI Cards
+* Stacked Bar Charts
+* Donut/Pie Charts
+* Trend Analysis Charts
+* Interactive ESG Dashboard
+
+### Containerization
+
+* Dockerized frontend
+* Dockerized backend
+* PostgreSQL database container
+* Docker Compose orchestration
 
 ---
 
@@ -37,25 +56,48 @@ PostgreSQL
 
 ### Frontend
 
-- React
-- Axios
-- Recharts
-- CSS
+* React.js
+* Axios
+* Recharts
+* CSS
 
 ### Backend
 
-- Node.js
-- Express.js
-- Prisma ORM
+* Node.js
+* Express.js
 
 ### Database
 
-- PostgreSQL
+* PostgreSQL
 
-### Deployment
+### ORM
 
-- Docker
-- Docker Compose
+* Prisma ORM
+
+### Containerization
+
+* Docker
+* Docker Compose
+
+---
+
+## System Architecture
+
+```text
+React Dashboard
+       |
+       v
+Express REST API
+       |
+       v
+Prisma ORM
+       |
+       v
+PostgreSQL Database
+       |
+       v
+GHG Dataset (Excel)
+```
 
 ---
 
@@ -65,69 +107,68 @@ PostgreSQL
 
 Stores versioned emission factors.
 
-| Field | Type |
-|---------|---------|
-| id | Integer |
-| activity | String |
-| factorValue | Float |
-| source | String |
-| validFrom | Date |
-| validTo | Date |
+| Field       | Description      |
+| ----------- | ---------------- |
+| activity    | Activity name    |
+| factorValue | Emission factor  |
+| source      | Source of factor |
+| validFrom   | Start date       |
+| validTo     | End date         |
 
 ---
 
 ### EmissionRecord
 
-Stores recorded emissions.
+Stores all emission calculations.
 
-| Field | Type |
-|---------|---------|
-| id | Integer |
-| activity | String |
-| amount | Float |
-| activityDate | Date |
-| scope | String |
-| calculatedEmission | Float |
+| Field              | Description          |
+| ------------------ | -------------------- |
+| activity           | Activity name        |
+| amount             | Activity quantity    |
+| scope              | Scope1 / Scope2      |
+| calculatedEmission | Calculated emissions |
+| location           | Plant location       |
+| quarter            | Reporting quarter    |
 
 ---
 
 ### AuditLog
 
-Tracks manual overrides.
+Tracks all manual overrides.
 
-| Field | Type |
-|---------|---------|
-| id | Integer |
-| oldValue | Float |
-| newValue | Float |
-| reason | String |
+| Field    | Description             |
+| -------- | ----------------------- |
+| recordId | Linked record           |
+| oldValue | Previous emission value |
+| newValue | Updated emission value  |
+| reason   | Override reason         |
 
 ---
 
 ### BusinessMetric
 
-Stores production metrics.
+Stores business KPIs used for intensity calculations.
 
-| Field | Type |
-|---------|---------|
-| metricName | String |
-| value | Float |
-| metricDate | Date |
+| Field      | Description    |
+| ---------- | -------------- |
+| metricName | KPI name       |
+| value      | KPI value      |
+| metricDate | Reporting date |
 
 ---
 
-## Core Calculation
+## Emission Calculation Logic
 
-GHG emissions are calculated using:
+The platform calculates emissions using:
 
 ```text
-Activity Data × Emission Factor = CO₂e Emissions
+Activity Data × Emission Factor = GHG Emissions
 ```
 
 Example:
 
 ```text
-100 Liters Diesel × 2.75
+100 Liters Diesel × 2.75 kgCO₂e/Liter
 = 275 kgCO₂e
 ```
 
@@ -135,143 +176,118 @@ Example:
 
 ## Historical Accuracy
 
-The platform uses the emission factor that was valid on the activity date.
+The system automatically selects the emission factor valid during the activity period.
 
 Example:
 
 | Year | Diesel Factor |
-|--------|--------|
-| 2023 | 2.68 |
-| 2024 | 2.75 |
-| 2025 | 2.85 |
+| ---- | ------------- |
+| 2023 | 2.68          |
+| 2024 | 2.75          |
+| 2025 | 2.80          |
+| 2026 | 2.85          |
 
-A 2023 emission record uses the 2023 factor even if newer factors exist.
+A 2024 activity will always use the 2024 factor, even if newer factors exist.
 
 ---
 
-## Features
+## Analytics APIs
 
-### Emission Management
+### YoY Emissions
 
-- Create emission records
-- Scope 1 and Scope 2 support
-- Historical factor selection
+```http
+GET /api/analytics/yoy
+```
 
-### Audit Trail
+Returns total Scope 1 and Scope 2 emissions for current and previous years.
 
-- Manual emission override
-- Audit logging
+---
 
-### Analytics
+### Emission Hotspots
 
-#### Year-over-Year Emissions
+```http
+GET /api/analytics/hotspot
+```
 
-Returns emissions grouped by Scope.
+Returns emission breakdown by source.
 
-#### Emission Hotspots
+---
 
-Identifies highest emission sources.
+### Emission Intensity
 
-#### Emission Intensity
+```http
+GET /api/analytics/intensity
+```
 
-Calculates:
+Returns:
 
 ```text
-kgCO₂e / Ton Produced
-```
-
-#### Monthly Trend
-
-Tracks emissions over time.
-
----
-
-## API Endpoints
-
-### Emissions
-
-POST
-
-```http
-/api/emissions
-```
-
-Create emission record.
-
----
-
-POST
-
-```http
-/api/emissions/:id/override
-```
-
-Override emission value.
-
----
-
-### Analytics
-
-GET
-
-```http
-/api/analytics/yoy
-```
-
-GET
-
-```http
-/api/analytics/hotspot
-```
-
-GET
-
-```http
-/api/analytics/intensity
-```
-
-GET
-
-```http
-/api/analytics/monthly
+kgCO₂e per Ton Produced
 ```
 
 ---
 
-### Business Metrics
-
-POST
+### Monthly Emissions
 
 ```http
-/api/business-metrics
+GET /api/analytics/monthly
 ```
 
-Create business metric.
+Returns monthly emission trends.
 
 ---
 
-## Dashboard Visualizations
+### Quarterly Emissions
 
-- KPI Card (Emission Intensity)
-- Stacked Bar Chart (YoY Emissions)
-- Donut Chart (Emission Hotspots)
-- Line Chart (Monthly Trend)
+```http
+GET /api/analytics/quarterly
+```
+
+Returns quarterly emission totals.
 
 ---
 
-## Local Setup
+### Plant Emissions
+
+```http
+GET /api/analytics/plant
+```
+
+Returns plant-wise emission breakdown.
+
+---
+
+## Dataset
+
+The platform uses the provided:
+
+```text
+GHG Sheet.xlsx
+```
+
+containing:
+
+* Scope 1 Emissions
+* Scope 2 Emissions
+* Scope 3 Emissions (not implemented)
+* Emission Factors
+* Plant Information
+* Quarterly Reporting Data
+
+Imported Records:
+
+* Scope 1 Records: 123
+* Scope 2 Records: 18
+
+---
+
+## Running Locally
 
 ### Backend
 
 ```bash
 cd backend
-
 npm install
-
-npx prisma migrate dev
-
-node prisma/seed.js
-
 npm run dev
 ```
 
@@ -281,43 +297,78 @@ npm run dev
 
 ```bash
 cd frontend
-
 npm install
-
 npm run dev
+```
+
+---
+
+### Database Migration
+
+```bash
+npx prisma migrate dev
+```
+
+---
+
+### Seed Data
+
+```bash
+node prisma/seed.js
 ```
 
 ---
 
 ## Docker Setup
 
-Build and run:
+Build and start all services:
 
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
 
-Frontend:
+Services:
+
+| Service    | URL                   |
+| ---------- | --------------------- |
+| Frontend   | http://localhost:5173 |
+| Backend    | http://localhost:5001 |
+| PostgreSQL | localhost:5432        |
+
+---
+
+## Project Structure
 
 ```text
-http://localhost:5173
-```
-
-Backend:
-
-```text
-http://localhost:5001/api/health
+carbon-emissions-platform
+│
+├── frontend
+│   ├── src
+│   ├── charts
+│   ├── components
+│   └── pages
+│
+├── backend
+│   ├── prisma
+│   ├── src
+│   │   ├── controllers
+│   │   ├── routes
+│   │   └── server.js
+│
+├── docker-compose.yml
+└── README.md
 ```
 
 ---
 
 ## Future Enhancements
 
-- Scope 3 Emissions
-- User Authentication
-- Export Reports (PDF/Excel)
-- ESG Compliance Dashboard
-- Role-Based Access Control
+* Scope 3 Emissions Support
+* User Authentication & Roles
+* Automated ESG Report Generation
+* CSV/Excel Export
+* Sustainability Benchmarking
+* Predictive Emission Forecasting
 
 ---
 
@@ -325,5 +376,14 @@ http://localhost:5001/api/health
 
 Shwetanshu Kumar
 
-B.Tech CSE
-KIIT University
+B.Tech – Computer Science & System Engineering
+
+KIIT University, Bhubaneswar
+
+---
+
+## Assignment Submission
+
+Submitted as part of the Data Developer Intern hiring process for:
+
+Exascale Deeptech & AI Pvt. Ltd.

@@ -6,12 +6,14 @@ import HotspotChart from "../charts/HotspotChart";
 import MonthlyChart from "../charts/MonthlyChart";
 import EmissionForm from "../components/EmissionForm";
 import BusinessMetricForm from "../components/BusinessMetricForm";
+import QuarterlyChart from "../charts/QuarterlyChart";
 
 import {
   getYoYData,
   getHotspotData,
   getIntensityData,
   getMonthlyData,
+  getQuarterlyData,
 } from "../api/analyticsApi";
 
 const Dashboard = () => {
@@ -19,6 +21,7 @@ const Dashboard = () => {
   const [hotspot, setHotspot] = useState([]);
   const [intensity, setIntensity] = useState({});
   const [monthly, setMonthly] = useState([]);
+  const [quarterly, setQuarterly] = useState([]);
 
   useEffect(() => {
     loadData();
@@ -37,6 +40,9 @@ const Dashboard = () => {
 
       const monthlyRes = await getMonthlyData();
       setMonthly(monthlyRes.data);
+
+      const quarterlyRes =await getQuarterlyData();
+     setQuarterly(quarterlyRes.data);
     } catch (error) {
       console.error("ERROR:", error);
     }
@@ -76,7 +82,20 @@ const Dashboard = () => {
         <HotspotChart data={hotspot} />
       </div>
 
-      <MonthlyChart data={monthly} />
+      <div
+  style={{
+    display: "grid",
+    gridTemplateColumns:
+      "1fr 1fr",
+    gap: "24px",
+    marginTop: "24px",
+  }}
+>
+  <MonthlyChart data={monthly} />
+  <QuarterlyChart
+    data={quarterly}
+  />
+</div>
 
 <div
   style={{

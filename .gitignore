@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# env
+.env
+backend/.env
+frontend/.env
+
+# build
+dist/
+build/
+
+# prisma generated
+generated/
+.prisma/
+
+# logs
+*.log
+
+# vscode
+.vscode/
+
+# OS files
+.DS_Store

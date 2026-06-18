@@ -15,3 +15,6 @@ export const getIntensityData = () =>
 
 export const getMonthlyData = () =>
   API.get("/analytics/monthly");
+
+export const getQuarterlyData = () =>
+  API.get("/analytics/quarterly");

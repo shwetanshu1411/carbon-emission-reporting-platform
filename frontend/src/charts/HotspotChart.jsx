@@ -47,7 +47,7 @@ const HotspotChart = ({ data }) => {
             nameKey="source"
             outerRadius={120}
             innerRadius={60}
-            label
+            
           >
             {data.map((entry, index) => (
               <Cell

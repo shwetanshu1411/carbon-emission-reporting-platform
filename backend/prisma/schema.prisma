@@ -23,12 +23,18 @@ model EmissionFactor {
 
 model EmissionRecord {
   id                 Int      @id @default(autoincrement())
+
   activity           String
   amount             Float
+
   activityDate       DateTime
+
   scope              String
 
   calculatedEmission Float
+
+  location           String?
+  quarter            String?
 
   factorId           Int
   factor             EmissionFactor @relation(fields: [factorId], references: [id])
